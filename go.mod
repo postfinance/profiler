@@ -1,9 +1,9 @@
 module github.com/postfinance/profiler
 
-go 1.23.0
+go 1.25
 
 require (
-	github.com/arl/statsviz v0.8.0
+	github.com/arl/statsviz v0.8.2
 	github.com/stretchr/testify v1.11.1
 )
 
