@@ -48,6 +48,7 @@ func (p *Profiler) Address() string {
 
 // =============================================================================
 
+// Start starts the signal handler and the debug endpoint on demand.
 func (p *Profiler) Start(ctx context.Context) {
 	if !p.running.TryLock() {
 		return
@@ -60,7 +61,7 @@ func (p *Profiler) Start(ctx context.Context) {
 
 		sigC := make(chan os.Signal, 1)
 		wg := new(sync.WaitGroup)
-		ctx, cancel := context.WithCancel(ctx)
+		runCtx, cancel := context.WithCancel(ctx)
 
 		for {
 			signal.Notify(sigC, p.signal)
@@ -73,7 +74,7 @@ func (p *Profiler) Start(ctx context.Context) {
 				p.startEndpoint(ctx)
 				wg.Done()
 
-			case <-ctx.Done(): // stop the signal handler
+			case <-runCtx.Done(): // stop the signal handler
 				p.evt(InfoEvent, "stop profiler signal handler", "signal", p.signal)
 
 				disableSignals(sigC)
